@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brand Hub</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --sidebar-w: 250px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --accent: #6c5ce7;
+  --accent2: #a29bfe;
+  --accent-dim: rgba(108,92,231,0.12);
+  --danger: #d63031;
+  --success: #00b894;
+  --warn: #e17055;
+}
+[data-theme="dark"] {
+  --bg: #000000;
+  --bg2: #0a0a0a;
+  --bg3: #111111;
+  --bg4: #1a1a1a;
+  --bg5: #222222;
+  --border: #1e1e1e;
+  --border2: #2a2a2a;
+  --border3: #333333;
+  --text: #f0f0f0;
+  --text2: #888888;
+  --text3: #444444;
+  --text4: #333333;
+  --inv-bg: #ffffff;
+  --inv-text: #000000;
+}
+[data-theme="light"] {
+  --bg: #ffffff;
+  --bg2: #fafafa;
+  --bg3: #f4f4f4;
+  --bg4: #eeeeee;
+  --bg5: #e8e8e8;
+  --border: #e8e8e8;
+  --border2: #d8d8d8;
+  --border3: #cccccc;
+  --text: #111111;
+  --text2: #666666;
+  --text3: #aaaaaa;
+  --text4: #cccccc;
+  --inv-bg: #000000;
+  --inv-text: #ffffff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 14px; display: flex; overflow: hidden; transition: background 0.2s, color 0.2s; }
+
+/* ── SIDEBAR ─────────────────────────────────────────── */
+#sidebar {
+  width: var(--sidebar-w); min-width: var(--sidebar-w);
+  background: var(--bg2); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+#sidebar-top { padding: 18px 14px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+#sidebar-top .logo { font-size: 14px; font-weight: 700; color: var(--accent2); letter-spacing: 0.08em; }
+#sidebar-top .logo span { color: var(--text3); font-weight: 400; display: block; font-size: 10px; letter-spacing: 0.05em; margin-top: 2px; }
+#theme-toggle { background: var(--bg4); border: 1px solid var(--border2); border-radius: 20px; width: 52px; height: 26px; cursor: pointer; position: relative; flex-shrink: 0; }
+#theme-toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent2); transition: transform 0.2s; }
+[data-theme="light"] #theme-toggle::after { transform: translateX(26px); }
+#proj-list { flex: 1; overflow-y: auto; padding: 8px; }
+.proj-item {
+  padding: 9px 10px; border-radius: var(--radius); cursor: pointer; margin-bottom: 2px;
+  color: var(--text2); font-size: 12px; display: flex; align-items: center; gap: 8px;
+  border: 1px solid transparent; transition: all 0.12s; white-space: nowrap; overflow: hidden;
+}
+.proj-item:hover { background: var(--bg4); color: var(--text); }
+.proj-item.active { background: var(--accent-dim); color: var(--accent2); border-color: rgba(108,92,231,0.3); }
+.proj-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
+.proj-item.active .proj-dot { background: var(--accent); }
+.proj-name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+#sidebar-foot { padding: 12px; border-top: 1px solid var(--border); }
+
+/* ── BUTTONS ─────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 13px; border-radius: var(--radius); border: 1px solid var(--border2);
+  background: transparent; color: var(--text2); cursor: pointer; font-size: 12px;
+  font-family: inherit; transition: all 0.12s; white-space: nowrap;
+}
+.btn:hover { background: var(--bg4); color: var(--text); }
+.btn.full { width: 100%; }
+.btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-accent:hover { background: #7d6ef5; border-color: #7d6ef5; color: #fff; }
+.btn-ghost { border-color: transparent; }
+.btn-ghost:hover { border-color: var(--border2); }
+.btn-danger { color: var(--danger); border-color: var(--danger); }
+.btn-danger:hover { background: rgba(214,48,49,0.1); }
+.btn-sm { padding: 4px 9px; font-size: 11px; }
+.btn svg, .btn-icon svg { width: 13px; height: 13px; }
+.btn-icon { width: 26px; height: 26px; padding: 0; border-radius: var(--radius); border: 1px solid transparent; background: transparent; cursor: pointer; color: var(--text3); display: inline-flex; align-items: center; justify-content: center; transition: all 0.12s; }
+.btn-icon:hover { background: var(--bg4); color: var(--text); border-color: var(--border2); }
+.btn-icon svg { width: 13px; height: 13px; }
+
+/* ── MAIN ────────────────────────────────────────────── */
+#main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+#topbar { padding: 14px 24px; background: var(--bg2); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap: 12px; }
+#topbar h2 { font-size: 15px; font-weight: 600; }
+#topbar-right { display: flex; gap: 6px; align-items: center; }
+
+/* TABS */
+#tab-bar { display: flex; gap: 2px; padding: 10px 24px 0; background: var(--bg2); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.tab { padding: 7px 14px; font-size: 12px; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.12s; white-space: nowrap; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+#content-area { flex: 1; overflow-y: auto; padding: 24px; }
+
+/* ── SECTIONS ────────────────────────────────────────── */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.sec { margin-bottom: 28px; }
+.sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.sec-title { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.12em; }
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; }
+
+/* ── FIELDS ──────────────────────────────────────────── */
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 11px; color: var(--text2); }
+.field input, .field textarea, .field select {
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius);
+  color: var(--text); padding: 8px 10px; font-size: 13px; font-family: inherit; outline: none;
+  transition: border 0.15s;
+}
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
+.field textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+/* ── COLORS ──────────────────────────────────────────── */
+.color-categories { display: flex; flex-direction: column; gap: 16px; }
+.color-cat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.color-cat-header { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--border); background: var(--bg3); }
+.color-cat-name { flex: 1; background: transparent; border: none; color: var(--text); font-size: 13px; font-weight: 600; outline: none; font-family: inherit; }
+.color-cat-name::placeholder { color: var(--text3); font-weight: 400; }
+.color-cat-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.color-swatch-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+.color-swatch { width: 60px; height: 60px; border-radius: 8px; flex-shrink: 0; border: 1px solid var(--border2); cursor: pointer; }
+.color-swatch-picker { position: absolute; opacity: 0; width: 60px; height: 60px; cursor: pointer; top:0; left:0; }
+.color-swatch-wrap { position: relative; width: 60px; height: 60px; flex-shrink: 0; }
+.color-meta { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.color-name-in { background: transparent; border: none; color: var(--text); font-size: 12px; font-weight: 500; outline: none; width: 100%; font-family: inherit; }
+.color-name-in::placeholder { color: var(--text3); }
+.color-hex-in { background: var(--bg4); border: 1px solid var(--border2); border-radius: 5px; color: var(--text2); padding: 3px 7px; font-size: 11px; font-family: monospace; width: 82px; outline: none; text-transform: uppercase; }
+.color-hex-in:focus { border-color: var(--accent); color: var(--text); }
+.add-row { border: 1px dashed var(--border2); border-radius: var(--radius); padding: 9px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--text3); font-size: 12px; cursor: pointer; transition: all 0.12s; }
+.add-row:hover { border-color: var(--accent); color: var(--accent2); }
+.add-cat-row { border: 1px dashed var(--border2); border-radius: var(--radius-lg); padding: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--text3); font-size: 12px; cursor: pointer; transition: all 0.12s; }
+.add-cat-row:hover { border-color: var(--accent); color: var(--accent2); }
+
+/* ── TYPOGRAPHY ──────────────────────────────────────── */
+.font-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.font-card-top { display: flex; align-items: center; gap: 10px; }
+.font-role-badge { background: var(--bg5); border: 1px solid var(--border2); border-radius: 4px; padding: 3px 8px; font-size: 10px; color: var(--text2); white-space: nowrap; font-weight: 600; letter-spacing: 0.05em; }
+.font-name-in { background: transparent; border: none; color: var(--text); font-size: 13px; font-weight: 500; outline: none; flex: 1; font-family: inherit; }
+.font-name-in::placeholder { color: var(--text3); }
+.font-role-select { background: var(--bg4); border: 1px solid var(--border2); border-radius: 5px; color: var(--text2); padding: 4px 6px; font-size: 11px; outline: none; font-family: inherit; cursor: pointer; }
+.font-preview { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.2; min-height: 30px; transition: font-family 0.3s; }
+.font-preview-body { font-size: 14px; line-height: 1.6; color: var(--text2); transition: font-family 0.3s; }
+.font-weight-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.font-weight-sample { padding: 4px 10px; background: var(--bg4); border-radius: 4px; font-size: 12px; color: var(--text2); }
+.fonts-wrap { display: flex; flex-direction: column; gap: 8px; }
+
+/* ── LOGOS ───────────────────────────────────────────── */
+.logo-cats { display: flex; flex-direction: column; gap: 16px; }
+.logo-cat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.logo-cat-header { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--border); background: var(--bg3); }
+.logo-cat-name { flex: 1; background: transparent; border: none; color: var(--text); font-size: 13px; font-weight: 600; outline: none; font-family: inherit; }
+.logo-cat-name::placeholder { color: var(--text3); font-weight: 400; }
+.logo-cat-bg-pick { width: 24px; height: 24px; border-radius: 5px; border: 2px solid var(--border2); cursor: pointer; padding: 0; background: transparent; flex-shrink: 0; }
+.logo-cat-bg-label { font-size: 10px; color: var(--text3); white-space: nowrap; }
+.logo-cat-body { padding: 12px; }
+.logo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.logo-slot {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  aspect-ratio: 4/3; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; cursor: pointer; overflow: hidden; gap: 6px; transition: border-color 0.15s;
+}
+.logo-slot:hover { border-color: var(--accent); }
+.logo-slot .slot-label { font-size: 10px; color: var(--text3); text-align: center; padding: 0 8px; line-height: 1.4; pointer-events: none; }
+.logo-slot img { max-width: 85%; max-height: 70%; object-fit: contain; pointer-events: none; }
+.logo-slot .slot-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; padding: 8px; }
+.logo-slot:hover .slot-overlay { display: flex; }
+.logo-add-slot { border: 1px dashed var(--border2); border-radius: var(--radius); aspect-ratio: 4/3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--text3); font-size: 11px; cursor: pointer; transition: all 0.12s; }
+.logo-add-slot:hover { border-color: var(--accent); color: var(--accent2); }
+
+/* ── ELEMENTS ────────────────────────────────────────── */
+.elements-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+.element-item { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
+.element-preview { width: 100%; aspect-ratio: 1; background: var(--bg4); border-radius: 5px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.element-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.element-name { font-size: 10px; color: var(--text2); text-align: center; word-break: break-all; line-height: 1.3; }
+.element-add {
+  background: var(--bg3); border: 1px dashed var(--border2); border-radius: var(--radius);
+  aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; color: var(--text3); font-size: 10px; cursor: pointer; transition: all 0.12s;
+}
+.element-add:hover { border-color: var(--accent); color: var(--accent2); }
+.element-del { position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); border: 1px solid var(--border2); color: var(--text3); cursor: pointer; font-size: 10px; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.12s; }
+.element-item:hover .element-del { opacity: 1; }
+.element-del:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+/* ── VOICE ───────────────────────────────────────────── */
+.tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); min-height: 40px; cursor: text; }
+.tag { background: var(--accent-dim); border: 1px solid rgba(108,92,231,0.3); color: var(--accent2); border-radius: 4px; padding: 3px 10px; font-size: 12px; display: flex; align-items: center; gap: 5px; }
+.tag button { background: none; border: none; color: var(--accent2); cursor: pointer; font-size: 11px; padding: 0; line-height: 1; }
+.tag-input { background: transparent; border: none; outline: none; color: var(--text); font-size: 12px; font-family: inherit; min-width: 80px; flex: 1; }
+.donts-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.voice-box { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.voice-box-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+.voice-box.do .voice-box-label { color: var(--success); }
+.voice-box.dont .voice-box-label { color: var(--danger); }
+.voice-box textarea { width: 100%; background: transparent; border: none; color: var(--text2); font-size: 12px; font-family: inherit; outline: none; resize: none; min-height: 80px; line-height: 1.6; }
+
+/* ── HISTORY ─────────────────────────────────────────── */
+.hist-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+.hist-item:last-child { border-bottom: none; }
+.hist-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.hist-time { color: var(--text3); font-size: 11px; min-width: 120px; }
+.hist-label { color: var(--text2); }
+
+/* ── EMPTY ───────────────────────────────────────────── */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 65vh; gap: 14px; color: var(--text3); text-align: center; }
+.empty-state svg { opacity: 0.2; }
+.empty-state p { font-size: 15px; color: var(--text2); }
+.empty-state small { font-size: 12px; }
+
+/* ── MODAL ───────────────────────────────────────────── */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; display: none; align-items: center; justify-content: center; }
+.overlay.open { display: flex; }
+.modal { background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--radius-xl); padding: 22px; width: 340px; display: flex; flex-direction: column; gap: 14px; }
+.modal h3 { font-size: 14px; font-weight: 600; }
+.modal p { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.modal-foot { display: flex; gap: 8px; justify-content: flex-end; }
+.modal-foot .btn { width: auto; }
+
+/* ── TOAST ───────────────────────────────────────────── */
+#toast { position: fixed; bottom: 20px; right: 20px; background: var(--bg4); border: 1px solid var(--border2); border-radius: var(--radius); padding: 9px 14px; font-size: 12px; color: var(--text); opacity: 0; pointer-events: none; z-index: 300; transition: opacity 0.25s; }
+#toast.show { opacity: 1; }
+
+/* ── MISC ────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: var(--border3); border-radius: 3px; }
+input[type="file"] { display: none; }
+hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+.inline-btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div id="sidebar-top">
+    <div class="logo">BRAND HUB<span>Identidade Visual</span></div>
+    <button id="theme-toggle" onclick="toggleTheme()" title="Alternar tema"></button>
+  </div>
+  <div id="proj-list"></div>
+  <div id="sidebar-foot">
+    <button class="btn btn-accent full" onclick="openModal('modal-new')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      Novo Projeto
+    </button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <h2 id="topbar-title">Selecione um projeto</h2>
+    <div id="topbar-right" style="display:none">
+      <button class="btn btn-sm" onclick="exportPDF()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+        Exportar PDF
+      </button>
+      <button class="btn btn-sm" onclick="saveProject(true)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+        Salvar
+      </button>
+      <button class="btn btn-sm btn-danger" onclick="openModal('modal-del')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 6V4h6v2"/></svg>
+        Excluir
+      </button>
+    </div>
+  </div>
+
+  <div id="tab-bar" style="display:none">
+    <div class="tab active" data-tab="info" onclick="switchTab('info')">Informações</div>
+    <div class="tab" data-tab="colors" onclick="switchTab('colors')">Cores</div>
+    <div class="tab" data-tab="fonts" onclick="switchTab('fonts')">Tipografia</div>
+    <div class="tab" data-tab="logos" onclick="switchTab('logos')">Logotipos</div>
+    <div class="tab" data-tab="elements" onclick="switchTab('elements')">Elementos</div>
+    <div class="tab" data-tab="voice" onclick="switchTab('voice')">Tom de Voz</div>
+    <div class="tab" data-tab="notes" onclick="switchTab('notes')">Notas</div>
+  </div>
+
+  <div id="content-area">
+    <!-- EMPTY -->
+    <div class="empty-state" id="empty-state">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      <p>Nenhum projeto ativo</p>
+      <small>Crie um novo projeto para organizar sua identidade visual.</small>
+    </div>
+
+    <!-- TAB: INFO -->
+    <div class="tab-panel" id="panel-info">
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title">Sobre a Marca</span></div>
+        <div class="card">
+          <div class="row2" style="margin-bottom:12px">
+            <div class="field"><label>Nome da Marca</label><input type="text" id="f-brand" placeholder="Ex: Instituto Verde Vida" oninput="autoSave()"></div>
+            <div class="field"><label>Segmento</label><input type="text" id="f-segment" placeholder="Ex: ONG, Saúde, Educação" oninput="autoSave()"></div>
+          </div>
+          <div class="row2" style="margin-bottom:12px">
+            <div class="field"><label>Cliente / Responsável</label><input type="text" id="f-client" placeholder="Nome do cliente" oninput="autoSave()"></div>
+            <div class="field"><label>Contato</label><input type="text" id="f-contact" placeholder="E-mail ou telefone" oninput="autoSave()"></div>
+          </div>
+          <div class="field">
+            <label>Descrição / Propósito da Marca</label>
+            <textarea id="f-desc" placeholder="Descreva a marca, missão, público-alvo e valores..." oninput="autoSave()"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title">Histórico de Salvamentos</span></div>
+        <div class="card">
+          <div id="hist-list"><div style="color:var(--text3);font-size:12px">Nenhum salvamento ainda.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: COLORS -->
+    <div class="tab-panel" id="panel-colors">
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title">Paleta de Cores</span></div>
+        <div class="color-categories" id="color-categories"></div>
+      </div>
+    </div>
+
+    <!-- TAB: FONTS -->
+    <div class="tab-panel" id="panel-fonts">
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-title">Fontes da Marca</span>
+          <button class="btn btn-sm" onclick="addFont()">+ Adicionar Fonte</button>
+        </div>
+        <div class="fonts-wrap" id="fonts-wrap"></div>
+        <div style="margin-top:10px; padding:10px; background:var(--bg3); border-radius:var(--radius); font-size:11px; color:var(--text3); line-height:1.6">
+          💡 Digite o nome exato da fonte como aparece no Google Fonts. Ela será carregada automaticamente para o preview.
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: LOGOS -->
+    <div class="tab-panel" id="panel-logos">
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title">Logotipos por Categoria</span></div>
+        <div class="logo-cats" id="logo-cats"></div>
+      </div>
+    </div>
+
+    <!-- TAB: ELEMENTS -->
+    <div class="tab-panel" id="panel-elements">
+      <div class="sec">
+        <div class="sec-head">
+          <span class="sec-title">Elementos Gráficos e Ícones</span>
+          <button class="btn btn-sm" onclick="triggerElementUpload()">+ Adicionar Elemento</button>
+        </div>
+        <div class="row2" style="margin-bottom:14px">
+          <div class="field">
+            <label>Fundo de Visualização</label>
+            <select id="el-bg-select" onchange="updateElementsBg()">
+              <option value="transparent">Transparente (padrão)</option>
+              <option value="#ffffff">Branco</option>
+              <option value="#000000">Preto</option>
+              <option value="#f0f0f0">Cinza Claro</option>
+              <option value="#1a1a2e">Azul Escuro</option>
+            </select>
+          </div>
+        </div>
+        <div class="elements-grid" id="elements-grid"></div>
+      </div>
+    </div>
+
+    <!-- TAB: VOICE -->
+    <div class="tab-panel" id="panel-voice">
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title">Palavras-chave da Personalidade</span></div>
+        <div class="card">
+          <div style="margin-bottom:10px; font-size:12px; color:var(--text2)">Palavras que definem o caráter e o posicionamento da marca.</div>
+          <div class="tags-wrap" id="tags-wrap" onclick="focusTagInput()">
+            <input class="tag-input" id="tag-input" type="text" placeholder="Digite e pressione Enter..." onkeydown="handleTagKey(event)">
+          </div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title">Tom de Comunicação</span></div>
+        <div class="donts-wrap">
+          <div class="voice-box do">
+            <div class="voice-box-label">✓ A marca fala assim</div>
+            <textarea id="f-voice-do" placeholder="Exemplos de linguagem que a marca usa..." oninput="autoSave()"></textarea>
+          </div>
+          <div class="voice-box dont">
+            <div class="voice-box-label">✕ A marca nunca fala assim</div>
+            <textarea id="f-voice-dont" placeholder="Expressões, tons e abordagens que devem ser evitados..." oninput="autoSave()"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title">Público-Alvo</span></div>
+        <div class="card">
+          <div class="field">
+            <textarea id="f-audience" placeholder="Descreva o público-alvo da marca: idade, perfil, contexto, dores e desejos..." oninput="autoSave()"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: NOTES -->
+    <div class="tab-panel" id="panel-notes">
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title">Notas e Diretrizes de Uso</span></div>
+        <div class="card">
+          <textarea id="f-notes" style="min-height:180px" placeholder="Anote restrições de uso, áreas de proteção, tamanho mínimo, diretrizes de aplicação..." oninput="autoSave()"></textarea>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title">Usos Corretos e Incorretos</span></div>
+        <div class="donts-wrap">
+          <div class="voice-box do">
+            <div class="voice-box-label">✓ Correto</div>
+            <textarea id="f-dos" placeholder="Como o logo/marca deve ser aplicado..." oninput="autoSave()"></textarea>
+          </div>
+          <div class="voice-box dont">
+            <div class="voice-box-label">✕ Incorreto</div>
+            <textarea id="f-donts" placeholder="O que nunca deve ser feito com o logo/marca..." oninput="autoSave()"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="modal-new">
+  <div class="modal">
+    <h3>Novo Projeto</h3>
+    <div class="field">
+      <label>Nome do Projeto</label>
+      <input type="text" id="new-name" placeholder="Ex: Identidade Instituto Verde Vida" onkeydown="if(event.key==='Enter')createProject()">
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('modal-new')">Cancelar</button>
+      <button class="btn btn-accent" onclick="createProject()">Criar</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="modal-del">
+  <div class="modal">
+    <h3>Excluir Projeto?</h3>
+    <p>Esta ação remove todos os dados permanentemente do armazenamento local.</p>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('modal-del')">Cancelar</button>
+      <button class="btn btn-danger" onclick="deleteProject()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="file-logo" accept="image/*">
+<input type="file" id="file-element" accept="image/*,image/svg+xml">
+
+<script>
+// ── STATE ────────────────────────────────────────────────────────
+const SK = 'brandhub_v2';
+let db = {}, pid = null, autoTimer = null, activeTab = 'info';
+
+const FONT_ROLES = ['Títulos','Subtítulos','Corpo','Display','Citações','Monoespaçada','Complementar'];
+
+function newProject(name) {
+  return {
+    name, brand:'', segment:'', client:'', contact:'', desc:'',
+    colorCats:[
+      { id:'cat_1', name:'Cores Primárias', colors:[{id:'c1',name:'Principal',hex:'#1a1a2e'},{id:'c2',name:'Secundária',hex:'#e94560'}] },
+      { id:'cat_2', name:'Cores Neutras',   colors:[{id:'c3',name:'Branco',hex:'#ffffff'},{id:'c4',name:'Cinza',hex:'#888888'},{id:'c5',name:'Preto',hex:'#111111'}] },
+    ],
+    logoCats:[
+      { id:'lc_1', name:'Fundo Branco', bg:'#ffffff', logos:[] },
+      { id:'lc_2', name:'Fundo Preto',  bg:'#000000', logos:[] },
+    ],
+    fonts:[
+      {name:'', role:'Títulos'},
+      {name:'', role:'Corpo'},
+      {name:'', role:'Complementar'},
+    ],
+    elements:[],
+    tags:[], voiceDo:'', voiceDont:'', audience:'',
+    notes:'', dos:'', donts:'',
+    history:[], createdAt: Date.now()
+  };
+}
+
+// ── PERSIST ──────────────────────────────────────────────────────
+function load() { try { db = JSON.parse(localStorage.getItem(SK)||'{}'); } catch { db={}; } }
+function save() { localStorage.setItem(SK, JSON.stringify(db)); }
+
+// ── THEME ─────────────────────────────────────────────────────────
+function toggleTheme() {
+  const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('brandhub_theme', t);
+}
+
+// ── SIDEBAR ──────────────────────────────────────────────────────
+function renderSidebar() {
+  const el = document.getElementById('proj-list');
+  const ids = Object.keys(db).sort((a,b)=>(db[a].createdAt||0)-(db[b].createdAt||0));
+  if (!ids.length) { el.innerHTML='<div style="padding:16px 12px;color:var(--text3);font-size:11px;text-align:center">Nenhum projeto ainda</div>'; return; }
+  el.innerHTML = ids.map(id=>`
+    <div class="proj-item ${id===pid?'active':''}" onclick="loadProject('${id}')">
+      <span class="proj-dot"></span>
+      <span class="proj-name">${db[id].name}</span>
+    </div>`).join('');
+}
+
+// ── PROJECT CRUD ─────────────────────────────────────────────────
+function createProject() {
+  const n = document.getElementById('new-name').value.trim();
+  if (!n) return;
+  const id = 'p'+Date.now();
+  db[id] = newProject(n);
+  save(); closeModal('modal-new');
+  loadProject(id); renderSidebar(); toast('Projeto criado!');
+}
+
+function loadProject(id) {
+  pid = id; const p = db[id];
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('topbar-right').style.display = 'flex';
+  document.getElementById('tab-bar').style.display = 'flex';
+  document.querySelectorAll('.tab-panel').forEach(el=>el.style.display='none');
+  document.getElementById('topbar-title').textContent = p.name;
+  document.getElementById('f-brand').value = p.brand||'';
+  document.getElementById('f-segment').value = p.segment||'';
+  document.getElementById('f-client').value = p.client||'';
+  document.getElementById('f-contact').value = p.contact||'';
+  document.getElementById('f-desc').value = p.desc||'';
+  document.getElementById('f-voice-do').value = p.voiceDo||'';
+  document.getElementById('f-voice-dont').value = p.voiceDont||'';
+  document.getElementById('f-audience').value = p.audience||'';
+  document.getElementById('f-notes').value = p.notes||'';
+  document.getElementById('f-dos').value = p.dos||'';
+  document.getElementById('f-donts').value = p.donts||'';
+  renderColorCats(); renderFonts(); renderLogoCats(); renderElements(); renderTags(); renderHistory();
+  switchTab(activeTab); renderSidebar();
+}
+
+function saveProject(manual=false) {
+  if (!pid) return;
+  const p = db[pid];
+  p.brand=document.getElementById('f-brand').value;
+  p.segment=document.getElementById('f-segment').value;
+  p.client=document.getElementById('f-client').value;
+  p.contact=document.getElementById('f-contact').value;
+  p.desc=document.getElementById('f-desc').value;
+  p.voiceDo=document.getElementById('f-voice-do').value;
+  p.voiceDont=document.getElementById('f-voice-dont').value;
+  p.audience=document.getElementById('f-audience').value;
+  p.notes=document.getElementById('f-notes').value;
+  p.dos=document.getElementById('f-dos').value;
+  p.donts=document.getElementById('f-donts').value;
+  if (manual) {
+    p.history = p.history || [];
+    p.history.unshift({ ts: Date.now(), label: 'Salvo manualmente' });
+    if (p.history.length > 20) p.history = p.history.slice(0,20);
+    renderHistory();
+    toast('Projeto salvo!');
+  }
+  save(); document.getElementById('topbar-title').textContent = p.name||'Sem nome';
+}
+
+function autoSave() {
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(()=>saveProject(false), 900);
+}
+
+function deleteProject() {
+  if (!pid) return;
+  delete db[pid]; pid = null; save(); closeModal('modal-del');
+  document.getElementById('empty-state').style.display = 'flex';
+  document.getElementById('topbar-right').style.display = 'none';
+  document.getElementById('tab-bar').style.display = 'none';
+  document.querySelectorAll('.tab-panel').forEach(el=>el.style.display='none');
+  document.getElementById('topbar-title').textContent = 'Selecione um projeto';
+  renderSidebar(); toast('Projeto excluído.');
+}
+
+// ── TABS ─────────────────────────────────────────────────────────
+function switchTab(t) {
+  activeTab = t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active', el.dataset.tab===t));
+  document.querySelectorAll('.tab-panel').forEach(el=>{ el.style.display = el.id==='panel-'+t?'block':'none'; });
+}
+
+// ── COLORS (CATEGORIES) ──────────────────────────────────────────
+function renderColorCats() {
+  const wrap = document.getElementById('color-categories');
+  wrap.innerHTML = '';
+  const cats = db[pid].colorCats || [];
+  cats.forEach((cat, ci) => {
+    const catEl = document.createElement('div');
+    catEl.className = 'color-cat';
+    catEl.innerHTML = `
+      <div class="color-cat-header">
+        <input class="color-cat-name" type="text" value="${cat.name}" placeholder="Nome da categoria" onchange="db[pid].colorCats[${ci}].name=this.value;autoSave()">
+        <button class="btn-icon" title="Excluir categoria" onclick="removeCat(${ci})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+      <div class="color-cat-body" id="cat-body-${ci}"></div>`;
+    wrap.appendChild(catEl);
+    const body = catEl.querySelector(`#cat-body-${ci}`);
+    cat.colors.forEach((c, ci2) => {
+      const card = document.createElement('div');
+      card.className = 'color-swatch-card';
+      card.innerHTML = `
+        <div class="color-swatch-wrap">
+          <div class="color-swatch" style="background:${c.hex}"></div>
+          <input class="color-swatch-picker" type="color" value="${c.hex}" oninput="syncCatPicker(${ci},${ci2},this.value)">
+        </div>
+        <div class="color-meta">
+          <input class="color-name-in" type="text" value="${c.name}" placeholder="Nome da cor" onchange="db[pid].colorCats[${ci}].colors[${ci2}].name=this.value;autoSave()">
+          <input class="color-hex-in" type="text" value="${c.hex.toUpperCase()}" maxlength="7" onchange="updateCatHex(${ci},${ci2},this.value)">
+        </div>
+        <button class="btn-icon" onclick="removeCatColor(${ci},${ci2})" title="Remover cor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>`;
+      body.appendChild(card);
+    });
+    const addColor = document.createElement('div');
+    addColor.className = 'add-row';
+    addColor.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path d="M12 5v14M5 12h14"/></svg> Adicionar cor';
+    addColor.onclick = () => { db[pid].colorCats[ci].colors.push({id:'c'+Date.now(),name:'Nova Cor',hex:'#888888'}); renderColorCats(); autoSave(); };
+    body.appendChild(addColor);
+  });
+  const addCat = document.createElement('div');
+  addCat.className = 'add-cat-row';
+  addCat.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg> Nova Categoria de Cores';
+  addCat.onclick = addColorCat;
+  wrap.appendChild(addCat);
+}
+function syncCatPicker(ci,ci2,v) {
+  db[pid].colorCats[ci].colors[ci2].hex=v;
+  renderColorCats(); autoSave();
+}
+function updateCatHex(ci,ci2,v) {
+  const h=v.startsWith('#')?v:'#'+v;
+  if(!/^#[0-9a-fA-F]{6}$/.test(h)) return;
+  db[pid].colorCats[ci].colors[ci2].hex=h; renderColorCats(); autoSave();
+}
+function removeCatColor(ci,ci2) { db[pid].colorCats[ci].colors.splice(ci2,1); renderColorCats(); autoSave(); }
+function removeCat(ci) { db[pid].colorCats.splice(ci,1); renderColorCats(); autoSave(); }
+function addColorCat() {
+  db[pid].colorCats = db[pid].colorCats||[];
+  db[pid].colorCats.push({id:'cat_'+Date.now(), name:'Nova Categoria', colors:[]});
+  renderColorCats(); autoSave();
+}
+
+// ── FONTS ─────────────────────────────────────────────────────────
+function renderFonts() {
+  const wrap = document.getElementById('fonts-wrap');
+  wrap.innerHTML='';
+  db[pid].fonts.forEach((f,i)=>{
+    const card = document.createElement('div');
+    card.className='font-card';
+    card.innerHTML=`
+      <div class="font-card-top">
+        <select class="font-role-select" onchange="db[pid].fonts[${i}].role=this.value;autoSave()">
+          ${FONT_ROLES.map(r=>`<option ${r===f.role?'selected':''}>${r}</option>`).join('')}
+        </select>
+        <input class="font-name-in" type="text" value="${f.name}" placeholder="Nome da fonte (ex: Playfair Display)" oninput="updateFont(${i},this.value)">
+        <button class="btn-icon" onclick="removeFont(${i})" title="Remover">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="fprev-${i}" class="font-preview" style="font-family:'${f.name}',sans-serif">${f.name||'Aa — pré-visualização'}</div>
+      <div class="font-preview-body" style="font-family:'${f.name}',sans-serif">Design é a ponte entre intenção e percepção. Uma boa tipografia comunica antes mesmo de ser lida com atenção plena.</div>`;
+    wrap.appendChild(card);
+    if(f.name) loadGFont(f.name);
+  });
+  const add = document.createElement('div');
+  add.className='add-row'; add.onclick=addFont;
+  add.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg> Adicionar fonte';
+  wrap.appendChild(add);
+}
+function updateFont(i,v) {
+  db[pid].fonts[i].name=v;
+  const prev=document.getElementById('fprev-'+i);
+  if(prev) { prev.style.fontFamily=`'${v}',sans-serif`; prev.textContent=v||'Aa — pré-visualização'; prev.nextElementSibling.style.fontFamily=`'${v}',sans-serif`; }
+  if(v) loadGFont(v);
+  autoSave();
+}
+function addFont() { db[pid].fonts.push({name:'',role:'Complementar'}); renderFonts(); autoSave(); }
+function removeFont(i) { db[pid].fonts.splice(i,1); renderFonts(); autoSave(); }
+function loadGFont(name) {
+  const id='gf_'+name.replace(/\s+/g,'_');
+  if(!document.getElementById(id)) {
+    const l=document.createElement('link'); l.id=id; l.rel='stylesheet';
+    l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(name).replace(/%20/g,'+')}:wght@400;700&display=swap`;
+    document.head.appendChild(l);
+  }
+}
+
+// ── LOGOS (CATEGORIES + CUSTOM BG) ───────────────────────────────
+function renderLogoCats() {
+  const wrap = document.getElementById('logo-cats');
+  wrap.innerHTML = '';
+  const cats = db[pid].logoCats || [];
+  cats.forEach((cat, ci) => {
+    const catEl = document.createElement('div');
+    catEl.className = 'logo-cat';
+    // determine readable label for bg
+    const bgLabel = cat.bg === '#ffffff' ? 'Branco' : cat.bg === '#000000' ? 'Preto' : cat.bg || 'Padrão';
+    catEl.innerHTML = `
+      <div class="logo-cat-header">
+        <input class="logo-cat-name" type="text" value="${cat.name}" placeholder="Nome da categoria" onchange="db[pid].logoCats[${ci}].name=this.value;autoSave()">
+        <span class="logo-cat-bg-label">Fundo:</span>
+        <input type="color" class="logo-cat-bg-pick" value="${cat.bg||'#ffffff'}" title="Cor de fundo" oninput="updateLogoCatBg(${ci},this.value)">
+        <button class="btn-icon" title="Excluir categoria" onclick="removeLogoCat(${ci})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+      <div class="logo-cat-body">
+        <div class="logo-grid" id="logo-grid-${ci}"></div>
+      </div>`;
+    wrap.appendChild(catEl);
+    const grid = catEl.querySelector(`#logo-grid-${ci}`);
+    const bg = cat.bg || '#ffffff';
+    (cat.logos || []).forEach((logo, li) => {
+      const slot = document.createElement('div');
+      slot.className = 'logo-slot';
+      slot.style.background = bg;
+      slot.innerHTML = `
+        <img src="${logo.data}" alt="${logo.name}" style="max-width:85%;max-height:70%;object-fit:contain">
+        <div class="slot-overlay">
+          <button class="btn btn-sm" onclick="replaceLogoInCat(${ci},${li});event.stopPropagation()">Trocar</button>
+          <button class="btn btn-sm btn-danger" onclick="removeLogoFromCat(${ci},${li});event.stopPropagation()">Remover</button>
+        </div>`;
+      grid.appendChild(slot);
+    });
+    // add slot
+    const addSlot = document.createElement('div');
+    addSlot.className = 'logo-add-slot';
+    addSlot.style.background = bg;
+    addSlot.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${isLight(bg)?'#999':'#666'}" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg><span style="color:${isLight(bg)?'#999':'#555'}">Adicionar logo</span>`;
+    addSlot.onclick = () => addLogoToCat(ci);
+    grid.appendChild(addSlot);
+  });
+  // add category button
+  const addCat = document.createElement('div');
+  addCat.className = 'add-cat-row';
+  addCat.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg> Nova Categoria de Logotipos';
+  addCat.onclick = addLogoCat;
+  wrap.appendChild(addCat);
+}
+function isLight(hex) {
+  const r=parseInt(hex.slice(1,3)||'ff',16),g=parseInt(hex.slice(3,5)||'ff',16),b=parseInt(hex.slice(5,7)||'ff',16);
+  return (r*299+g*587+b*114)/1000 > 128;
+}
+function updateLogoCatBg(ci, v) { db[pid].logoCats[ci].bg=v; renderLogoCats(); autoSave(); }
+function removeLogoCat(ci) { db[pid].logoCats.splice(ci,1); renderLogoCats(); autoSave(); }
+function addLogoCat() {
+  db[pid].logoCats = db[pid].logoCats||[];
+  db[pid].logoCats.push({id:'lc_'+Date.now(), name:'Nova Categoria', bg:'#ffffff', logos:[]});
+  renderLogoCats(); autoSave();
+}
+function addLogoToCat(ci) {
+  const fi = document.getElementById('file-logo');
+  fi.onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      db[pid].logoCats[ci].logos = db[pid].logoCats[ci].logos||[];
+      db[pid].logoCats[ci].logos.push({name: f.name.replace(/\.[^.]+$/,''), data: ev.target.result});
+      save(); renderLogoCats(); toast('Logo adicionado!');
+    };
+    r.readAsDataURL(f); e.target.value='';
+  };
+  fi.click();
+}
+function replaceLogoInCat(ci,li) {
+  const fi = document.getElementById('file-logo');
+  fi.onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      db[pid].logoCats[ci].logos[li] = {name: f.name.replace(/\.[^.]+$/,''), data: ev.target.result};
+      save(); renderLogoCats(); toast('Logo substituído!');
+    };
+    r.readAsDataURL(f); e.target.value='';
+  };
+  fi.click();
+}
+function removeLogoFromCat(ci,li) { db[pid].logoCats[ci].logos.splice(li,1); save(); renderLogoCats(); }
+
+// ── ELEMENTS ──────────────────────────────────────────────────────
+function renderElements() {
+  const grid = document.getElementById('elements-grid');
+  grid.innerHTML='';
+  const bg = document.getElementById('el-bg-select')?.value||'transparent';
+  (db[pid].elements||[]).forEach((el,i)=>{
+    const item=document.createElement('div');
+    item.className='element-item';
+    item.innerHTML=`
+      <div class="element-preview" style="background:${bg}"><img src="${el.data}" alt="${el.name}"></div>
+      <input style="background:transparent;border:none;color:var(--text2);font-size:10px;width:100%;outline:none;text-align:center;font-family:inherit" value="${el.name}" onchange="db[pid].elements[${i}].name=this.value;autoSave()">
+      <button class="element-del" onclick="removeElement(${i})">✕</button>`;
+    grid.appendChild(item);
+  });
+  const add=document.createElement('div');
+  add.className='element-add';
+  add.innerHTML=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar</span>`;
+  add.onclick=triggerElementUpload;
+  grid.appendChild(add);
+}
+function triggerElementUpload() {
+  document.getElementById('file-element').onchange=handleElementFile;
+  document.getElementById('file-element').click();
+}
+function handleElementFile(e) {
+  const files=Array.from(e.target.files); if(!files.length) return;
+  let done=0;
+  files.forEach(f=>{
+    const r=new FileReader();
+    r.onload=ev=>{ db[pid].elements=db[pid].elements||[]; db[pid].elements.push({name:f.name.replace(/\.[^.]+$/,''),data:ev.target.result}); done++; if(done===files.length){save();renderElements();toast('Elemento(s) adicionado(s)!');} };
+    r.readAsDataURL(f);
+  });
+  e.target.value='';
+}
+document.getElementById('file-element').setAttribute('multiple','');
+function removeElement(i) { db[pid].elements.splice(i,1); save(); renderElements(); }
+function updateElementsBg() { renderElements(); }
+
+// ── TAGS ──────────────────────────────────────────────────────────
+function renderTags() {
+  const wrap=document.getElementById('tags-wrap');
+  const inp=document.getElementById('tag-input');
+  const tags=db[pid].tags||[];
+  wrap.querySelectorAll('.tag').forEach(t=>t.remove());
+  tags.forEach((t,i)=>{
+    const tag=document.createElement('div'); tag.className='tag';
+    tag.innerHTML=`${t}<button onclick="removeTag(${i})">✕</button>`;
+    wrap.insertBefore(tag,inp);
+  });
+}
+function handleTagKey(e) {
+  if(e.key==='Enter'||e.key===',') {
+    e.preventDefault();
+    const v=e.target.value.trim().replace(/,$/,'');
+    if(v&&!(db[pid].tags||[]).includes(v)) { db[pid].tags=db[pid].tags||[]; db[pid].tags.push(v); renderTags(); autoSave(); }
+    e.target.value='';
+  }
+}
+function removeTag(i) { db[pid].tags.splice(i,1); renderTags(); autoSave(); }
+function focusTagInput() { document.getElementById('tag-input').focus(); }
+
+// ── HISTORY ───────────────────────────────────────────────────────
+function renderHistory() {
+  const el=document.getElementById('hist-list');
+  const hist=db[pid]?.history||[];
+  if(!hist.length){el.innerHTML='<div style="color:var(--text3);font-size:12px">Nenhum salvamento ainda.</div>';return;}
+  el.innerHTML=hist.map(h=>`
+    <div class="hist-item">
+      <span class="hist-dot"></span>
+      <span class="hist-time">${new Date(h.ts).toLocaleString('pt-BR')}</span>
+      <span class="hist-label">${h.label}</span>
+    </div>`).join('');
+}
+
+// ── PDF EXPORT ────────────────────────────────────────────────────
+function exportPDF() {
+  if(!pid) return;
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const p=db[pid];
+  const W=210, M=20, BOTTOM=282, LINE_H=5;
+  let y=M;
+
+  const newPage=()=>{ doc.addPage(); y=M; };
+  const need=(h)=>{ if(y+h>BOTTOM) newPage(); };
+
+  // ── helper: escreve linhas uma a uma, quebrando página se necessário
+  const writeLines=(lines,lineH,color,size,style='normal')=>{
+    doc.setFontSize(size); doc.setFont('helvetica',style); doc.setTextColor(...color);
+    lines.forEach(line=>{ need(lineH); doc.text(line,M,y); y+=lineH; });
+  };
+
+  const secTitle=(t)=>{
+    need(16);
+    // linha separadora
+    doc.setDrawColor(220,220,230); doc.setLineWidth(0.3);
+    doc.line(M,y,W-M,y); y+=5;
+    doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.setTextColor(30,30,50);
+    doc.text(t,M,y); y+=8;
+  };
+
+  const bodyBlock=(text,color=[80,80,100],size=9)=>{
+    if(!text||!text.trim()) return;
+    const lines=doc.splitTextToSize(text.trim(),W-M*2);
+    writeLines(lines,LINE_H,color,size);
+    y+=3;
+  };
+
+  const label=(t,color=[120,120,150])=>{
+    need(7);
+    doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(...color);
+    doc.text(t,M,y); y+=6;
+  };
+
+  // ── CAPA
+  doc.setFillColor(10,10,14); doc.rect(0,0,W,50,'F');
+  doc.setTextColor(162,155,254); doc.setFontSize(22); doc.setFont('helvetica','bold');
+  doc.text(p.name||'Brand Hub',M,22);
+  doc.setTextColor(130,120,180); doc.setFontSize(10); doc.setFont('helvetica','normal');
+  doc.text('Manual de Identidade Visual',M,32);
+  if(p.brand||p.segment){
+    doc.setTextColor(90,85,130); doc.setFontSize(9);
+    doc.text([p.brand,p.segment].filter(Boolean).join(' · '),M,41);
+  }
+  y=60;
+
+  // ── INFORMAÇÕES
+  if(p.brand||p.client||p.desc){
+    secTitle('Informações da Marca');
+    if(p.brand){ label('Nome da Marca'); bodyBlock(p.brand,[50,50,80],10); }
+    if(p.segment){ label('Segmento'); bodyBlock(p.segment); }
+    if(p.client){ label('Cliente'); bodyBlock(p.client); }
+    if(p.contact){ label('Contato'); bodyBlock(p.contact); }
+    if(p.desc){ label('Descrição / Propósito'); bodyBlock(p.desc); }
+  }
+
+  // ── PALETA DE CORES
+  // ── PALETA DE CORES (categorias)
+  const colorCats = p.colorCats||[];
+  if(colorCats.some(cat=>cat.colors&&cat.colors.length)){
+    need(20); secTitle('Paleta de Cores');
+    colorCats.forEach(cat=>{
+      if(!cat.colors||!cat.colors.length) return;
+      need(14);
+      doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(100,90,160);
+      doc.text((cat.name||'').toUpperCase(), M, y); y+=7;
+      const swW=26, swH=18, cols=6, gap=7;
+      let cx=M;
+      cat.colors.forEach((c,idx)=>{
+        need(swH+18);
+        const hex=c.hex||'#888888';
+        const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+        doc.setFillColor(r,g,b);
+        doc.roundedRect(cx,y,swW,swH,2,2,'F');
+        doc.setDrawColor(200,200,210); doc.setLineWidth(0.2);
+        doc.roundedRect(cx,y,swW,swH,2,2,'S');
+        doc.setTextColor(60,60,80); doc.setFontSize(6.5); doc.setFont('helvetica','bold');
+        doc.text((c.name||'').substring(0,12),cx,y+swH+4,{maxWidth:swW});
+        doc.setFont('helvetica','normal'); doc.setTextColor(120,120,140);
+        doc.text(hex.toUpperCase(),cx,y+swH+9,{maxWidth:swW});
+        cx+=swW+gap;
+        if((idx+1)%cols===0){ cx=M; y+=swH+14; }
+      });
+      y+=swH+16;
+    });
+  }
+
+  // ── TIPOGRAFIA
+  const activeFonts=(p.fonts||[]).filter(f=>f.name);
+  if(activeFonts.length){
+    need(30); secTitle('Tipografia');
+    activeFonts.forEach(f=>{
+      need(16);
+      doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(100,90,160);
+      doc.text(f.role.toUpperCase(),M,y); y+=5;
+      doc.setFontSize(14); doc.setFont('helvetica','normal'); doc.setTextColor(30,30,50);
+      doc.text(f.name,M,y); y+=6;
+      doc.setFontSize(8); doc.setTextColor(140,140,160);
+      doc.text('Aa Bb Cc Dd Ee Ff Gg 0123456789',M,y); y+=9;
+    });
+  }
+
+  // ── LOGOTIPOS
+  // ── LOGOTIPOS (categorias)
+  const logoCats = p.logoCats||[];
+  if(logoCats.some(cat=>cat.logos&&cat.logos.length)){
+    need(30); secTitle('Logotipos');
+    logoCats.forEach(cat=>{
+      if(!cat.logos||!cat.logos.length) return;
+      need(16);
+      doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(100,90,160);
+      doc.text((cat.name||'').toUpperCase(), M, y); y+=7;
+      const maxW=40, maxH=30, gap=8, cols=4;
+      let lx=M; let rowY=y; let count=0;
+      cat.logos.forEach(logo=>{
+        need(maxH+16);
+        // fundo colorido da categoria
+        const bg=cat.bg||'#ffffff';
+        const br=parseInt(bg.slice(1,3)||'ff',16),bg2=parseInt(bg.slice(3,5)||'ff',16),bb=parseInt(bg.slice(5,7)||'ff',16);
+        doc.setFillColor(br,bg2,bb);
+        doc.rect(lx,rowY,maxW,maxH,'F');
+        // borda sutil
+        doc.setDrawColor(180,180,190); doc.setLineWidth(0.2);
+        doc.rect(lx,rowY,maxW,maxH,'S');
+        // imagem com proporção correta (contain, não stretch)
+        try{
+          const img=new Image();
+          img.src=logo.data;
+          const iw=img.naturalWidth||100, ih=img.naturalHeight||100;
+          const scale=Math.min((maxW-4)/iw,(maxH-4)/ih);
+          const dw=iw*scale, dh=ih*scale;
+          const ox=lx+(maxW-dw)/2, oy=rowY+(maxH-dh)/2;
+          doc.addImage(logo.data,'PNG',ox,oy,dw,dh);
+        }catch(e){}
+        doc.setTextColor(100,100,120); doc.setFontSize(7); doc.setFont('helvetica','normal');
+        doc.text((logo.name||'').substring(0,16),lx,rowY+maxH+5,{maxWidth:maxW});
+        lx+=maxW+gap; count++;
+        if(count%cols===0){ lx=M; rowY+=maxH+14; y=rowY; }
+      });
+      y=rowY+maxH+16;
+    });
+  }
+
+  // ── ELEMENTOS GRÁFICOS
+  if(p.elements&&p.elements.length){
+    need(50); secTitle('Elementos Gráficos');
+    const elW=22, elH=22, gap=6, cols=7;
+    let ex=M, rowY=y; let count=0;
+    p.elements.forEach(el=>{
+      need(elH+12);
+      try{ doc.addImage(el.data,'PNG',ex,rowY,elW,elH); } catch(e){}
+      doc.setTextColor(120,120,140); doc.setFontSize(6);
+      doc.text((el.name||'').substring(0,10),ex,rowY+elH+4,{maxWidth:elW});
+      ex+=elW+gap; count++;
+      if(count%cols===0){ ex=M; rowY+=elH+10; y=rowY; }
+    });
+    y=rowY+elH+14;
+  }
+
+  // ── TOM DE VOZ
+  const hasTags=p.tags&&p.tags.length;
+  if(hasTags||p.voiceDo||p.voiceDont||p.audience){
+    need(20); secTitle('Tom de Voz e Personalidade');
+    if(hasTags){
+      label('Palavras-chave da Marca');
+      const tagLine=p.tags.join('  ·  ');
+      bodyBlock(tagLine,[100,90,180]);
+    }
+    if(p.audience){ label('Público-Alvo'); bodyBlock(p.audience); }
+    if(p.voiceDo){ label('A marca fala assim ✓',[40,130,80]); bodyBlock(p.voiceDo); }
+    if(p.voiceDont){ label('A marca nunca fala assim ✕',[170,60,60]); bodyBlock(p.voiceDont); }
+  }
+
+  // ── NOTAS E DIRETRIZES
+  if(p.notes||p.dos||p.donts){
+    need(20); secTitle('Notas e Diretrizes de Uso');
+    if(p.notes){ label('Observações Gerais'); bodyBlock(p.notes); }
+    if(p.dos){ label('Usos Corretos ✓',[40,130,80]); bodyBlock(p.dos); }
+    if(p.donts){ label('Usos Incorretos ✕',[170,60,60]); bodyBlock(p.donts); }
+  }
+
+  // ── RODAPÉ em todas as páginas
+  const pc=doc.internal.getNumberOfPages();
+  const dateStr=new Date().toLocaleDateString('pt-BR');
+  for(let i=1;i<=pc;i++){
+    doc.setPage(i);
+    doc.setDrawColor(210,210,220); doc.setLineWidth(0.2);
+    doc.line(M,287,W-M,287);
+    doc.setTextColor(160,160,180); doc.setFontSize(7); doc.setFont('helvetica','normal');
+    doc.text('Brand Hub · '+dateStr,M,292);
+    doc.text('Página '+i+' de '+pc,W-M,292,{align:'right'});
+    if(p.brand) doc.text(p.brand,W/2,292,{align:'center'});
+  }
+
+  doc.save((p.name||'brand').replace(/\s+/g,'_')+'_brandbook.pdf');
+  toast('PDF exportado com '+pc+(pc===1?' página':' páginas')+'!');
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('open');setTimeout(()=>{const inp=document.querySelector('#'+id+' input[type=text]');if(inp)inp.focus();},80);}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+let toastTm;
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTm);toastTm=setTimeout(()=>el.classList.remove('show'),2200);}
+
+// ── INIT ─────────────────────────────────────────────────────────
+load();
+const savedTheme=localStorage.getItem('brandhub_theme');
+if(savedTheme) document.documentElement.setAttribute('data-theme',savedTheme);
+renderSidebar();
+const ids=Object.keys(db).sort((a,b)=>(db[a].createdAt||0)-(db[b].createdAt||0));
+if(ids.length) loadProject(ids[ids.length-1]);
+</script>
+</body>
+</html>
